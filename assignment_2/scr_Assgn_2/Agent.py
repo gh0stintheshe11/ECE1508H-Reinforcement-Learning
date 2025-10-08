@@ -1,4 +1,4 @@
-import gymnasium.wrappers.time_limit
+# Avoid importing internal wrapper paths; use the stable gymnasium API instead
 import numpy as np
 from tqdm import trange
 import gymnasium
@@ -8,7 +8,7 @@ import pickle
 
 class Agent():
     # define all parameters
-    def __init__(self, n_states, n_actions, discount, lr, epsilon, env:gymnasium.wrappers.time_limit.TimeLimit):
+    def __init__(self, n_states, n_actions, discount, lr, epsilon, env: gymnasium.Env):
         self.gamma = discount
         self.alpha = lr
         self.epsilon = epsilon
@@ -18,6 +18,7 @@ class Agent():
 
         # initiate the action values by zeros
         ## self.Q = # COMPLETE
+        self.Q = np.zeros((n_states, n_actions), dtype=np.float64)
 
     def epsGreedy(self, Q, s):
         '''
@@ -25,6 +26,11 @@ class Agent():
         '''
         # Implement epsilon greedy policy
         ## COMPLETE
+        if np.random.rand() < self.epsilon:
+            return np.random.randint(self.n_actions)
+        row = Q[s]
+        best = np.flatnonzero(row == row.max())  # random tie-break
+        return int(np.random.choice(best))
 
     # This is random walk
     # It has been completely implemented
@@ -65,7 +71,10 @@ class Agent():
         plt.ylabel('Average Reward', fontsize=12)
         plt.xlabel('Episode', fontsize=12)
         plt.title(f'Random Walk for {n_episodes} Episodes', fontsize=12)
-        plt.show()
+        # plt.show()
+        plt.savefig('assignment_2/random_walk.png')
+        plt.close()
+        
         return reward_array
 
     
@@ -78,6 +87,8 @@ class Agent():
         
         # initiate a list to save average returns
         ## COMPLETE
+        reward_list = []
+        R_avg = 0.0
 
         # initiate Qfunction (by default by zero)
         Q = self.Q 
@@ -88,6 +99,7 @@ class Agent():
           
             # initial action
             ## COMPLETE
+            a = self.epsGreedy(Q, s)
             
             # define a flag for terminal state
             terminated = False # it is by default False
@@ -97,24 +109,31 @@ class Agent():
 
                 # interact with the environment
                 ## COMPLETE ## determine next state <s_next>, reward <reward>, and termination flag <terminated>
+                s_next, reward, terminated, _, _ = self.env.step(a)
 
                 # act by epsilon-greedy policy
                 ## COMPLETE ## determine next action <a_next>
+                a_next = self.epsGreedy(Q, s_next) if not terminated else 0
                 
                 # update action-values
                 ## COMPLETE ## Update Q via SARSA approach
+                td_target = reward + self.gamma * (0.0 if terminated else Q[s_next, a_next])
+                Q[s, a] += self.alpha * (td_target - Q[s, a])
                 
                 if terminated:
                     K.set_description(f'Episode {k+1} ended')
                     K.refresh()
                     # Compute the average return up to this episode
                     ## COMPLETE ## save in a list
+                    R_avg = R_avg + (reward - R_avg) / (k + 1)
+                    reward_list.append(R_avg)
                     
                     # break out of the trajectory loop as we terminated
                     break
                 
                 # go for next state and action
                 ## COMPLETE ##
+                s, a = s_next, a_next
         self.env.close()
         
         self.Q = Q
@@ -124,13 +143,15 @@ class Agent():
 
         # Insert the list of average rewards in <reward_array>
         ## COMPLETE##
-        reward_array = np.zeros(K) # Replace the zero vector with what you computed in the loop
+        reward_array = np.asarray(reward_list, dtype=np.float64)
 
         plt.plot([k+1 for k in range(n_episodes)],reward_array, color='black', linewidth=0.5)
         plt.ylabel('Average Reward', fontsize=12)
         plt.xlabel('Episode', fontsize=12)
         plt.title(f'Learning by SARSA for {n_episodes} Episodes', fontsize=12)
-        plt.show()
+        # plt.show()
+        plt.savefig('assignment_2/sarsa.png')
+        plt.close()
 
         return Q, reward_array
     
@@ -142,6 +163,8 @@ class Agent():
         
         # initiate a list to save average returns
         ## COMPLETE
+        reward_list = []
+        R_avg = 0.0
 
         # initiate Qfunction (by default by zero)
         Q = self.Q
@@ -158,23 +181,32 @@ class Agent():
 
                 # act by epsilon-greedy policy
                 ## COMPLETE ## Compute action via epsilon-greedy policy
+                a = self.epsGreedy(Q, s)
                 
                 
                 # interact with the environment
                 ## COMPLETE ## determine next state <s_next>, reward <reward>, and termination flag <terminated>
+                s_next, reward, terminated, _, _ = self.env.step(a)
 
+                # Q-learning update (only uses next state's max action)
+                best_next = 0 if terminated else int(np.argmax(Q[s_next]))
+                td_target = reward + self.gamma * (0.0 if terminated else Q[s_next, best_next])
+                Q[s, a] += self.alpha * (td_target - Q[s, a])
                 
                 if terminated:
                     K.set_description(f'Episode {k+1} ended')
                     K.refresh()
                     # Compute the average return up to this episode
                     ## COMPLETE ## save in a list
+                    R_avg = R_avg + (reward - R_avg) / (k + 1)
+                    reward_list.append(R_avg)
                     
                     # break out of the trajectory loop as we terminated
                     break
                 
                 # go for next state
                 ## COMPLETE ##
+                s = s_next
         self.env.close()
         
         self.Q = Q
@@ -184,14 +216,16 @@ class Agent():
 
         # Insert the list of average rewards in <reward_array>
         ## COMPLETE##
-        reward_array = np.zeros(K) # Replace the zero vector with what you computed in the loop
+        reward_array = np.asarray(reward_list, dtype=np.float64)
 
         plt.plot([k+1 for k in range(n_episodes)],reward_array, color='black', linewidth=0.5)
         plt.ylabel('Average Reward', fontsize=12)
         plt.xlabel('Episode', fontsize=12)
         plt.title(f'Learning by Q-Learning for {n_episodes} Episodes', fontsize=12)
-        plt.show()
-
+        # plt.show()
+        plt.savefig('assignment_2/q_learning.png')
+        plt.close()
+        
         return Q, reward_array
     
 
@@ -204,7 +238,7 @@ class Agent():
         n_episodes: number of episodes
         '''
         # optional to insert a manually computed Q
-        if Q:
+        if Q is not None:
             self.Q = Q
 
         K = trange(n_episodes)
@@ -238,16 +272,15 @@ class Agent():
 
 # this is to save Q-function of a trained agent
 # it is completely implemented
-def saveQ(agent:Agent):
-    with open('Qfunction.pkl', 'wb') as outp:
+def saveQ(agent:Agent, filename:str):
+    with open(filename, 'wb') as outp:
         pickle.dump(agent.Q, outp, pickle.HIGHEST_PROTOCOL)
 
 
 # this is to load already trained agent
 # it is completely implemented
-def loadAgent(n_states, n_actions, discount, lr, epsilon, env):
+def loadAgent(n_states, n_actions, discount, lr, epsilon, env, filename:str):
     agent = Agent(n_states, n_actions, discount, lr, epsilon, env)
-    with open('Qfunction.pkl', 'rb') as inp:
+    with open(filename, 'rb') as inp:
         agent.Q = pickle.load(inp)
     return agent
-
