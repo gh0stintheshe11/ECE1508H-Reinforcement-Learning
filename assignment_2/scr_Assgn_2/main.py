@@ -9,12 +9,12 @@ from Agent import Agent, saveQ, loadAgent
 MAP = ["SFFF", "FHFH", "FFFH", "HFFG"]
 
 ## load the environment
-env = gym.make('FrozenLake-v1', desc=MAP, map_name="4x4", is_slippery=False)
+env = gym.make("FrozenLake-v1", desc=MAP, map_name="4x4", is_slippery=False)
 
 ## take a look at the environment
 n_states, n_actions = env.observation_space.n, env.action_space.n
-print(f'{n_states} states')
-print(f'{n_actions} actions')
+print(f"{n_states} states")
+print(f"{n_actions} actions")
 
 ## Set the parameters
 gamma = 0.9
@@ -25,7 +25,7 @@ epsilon = 0.3
 ### UNCOMMENT EACH SECTION THAT YOU NEED
 
 ## load your implemented Agent
-agent = Agent(n_states, n_actions, discount = gamma, lr = alpha, epsilon=epsilon, env=env)
+agent = Agent(n_states, n_actions, discount=gamma, lr=alpha, epsilon=epsilon, env=env)
 
 ## set the number of episodes
 n_episodes = 1000
@@ -37,26 +37,26 @@ n_episodes = 1000
 ## train using SARSA
 agent.SARSA(n_episodes)
 # save the Qfunction
-saveQ(agent, 'assignment_2/sarsa.pkl')
+saveQ(agent, "assignment_2/sarsa.pkl")
 
 ## train by Q-Learning
 agent.QLearning(n_episodes)
 # save the Qfunction
-saveQ(agent, 'assignment_2/q_learning.pkl')
+saveQ(agent, "assignment_2/q_learning.pkl")
 
 
 ## evaluated sarsa
-n_test = 100 # number of testing episodes
+n_test = 100  # number of testing episodes
 # load already trained agent
-agent = loadAgent(n_states, n_actions, discount=gamma, lr = alpha, epsilon=epsilon, env=env, filename='assignment_2/sarsa.pkl')
+agent = loadAgent(n_states, n_actions, discount=gamma, lr=alpha, epsilon=epsilon, env=env, filename="assignment_2/sarsa.pkl")
 # evaluate it
 success_rate = agent.eval(n_test)
-print(f'Success rate: {success_rate}/{n_test} = {success_rate/n_test*100:.2f}%')
+print(f"Success rate: {success_rate}/{n_test} = {success_rate / n_test * 100:.2f}%")
 
 ## evaluated q-learning
-n_test = 100 # number of testing episodes
+n_test = 100  # number of testing episodes
 # load already trained agent
-agent = loadAgent(n_states, n_actions, discount=gamma, lr = alpha, epsilon=epsilon, env=env, filename='assignment_2/q_learning.pkl')
+agent = loadAgent(n_states, n_actions, discount=gamma, lr=alpha, epsilon=epsilon, env=env, filename="assignment_2/q_learning.pkl")
 # evaluate it
 success_rate = agent.eval(n_test)
-print(f'Success rate: {success_rate}/{n_test} = {success_rate/n_test*100:.2f}%')
+print(f"Success rate: {success_rate}/{n_test} = {success_rate / n_test * 100:.2f}%")
