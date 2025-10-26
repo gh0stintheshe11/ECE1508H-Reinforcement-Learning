@@ -36,18 +36,18 @@ n_episodes = 1000
 ## train using SARSA
 agent.SARSA(n_episodes)
 # save the Qfunction
-saveQ(agent, "assignment_2/sarsa.pkl")
+saveQ(agent, "sarsa.pkl")
 
 ## train by Q-Learning
 agent.QLearning(n_episodes)
 # save the Qfunction
-saveQ(agent, "assignment_2/q_learning.pkl")
+saveQ(agent, "q_learning.pkl")
 
 
 ## evaluated sarsa
 n_test = 100  # number of testing episodes
 # load already trained agent
-agent = loadAgent(n_states, n_actions, discount=gamma, lr=alpha, epsilon=epsilon, env=env, filename="assignment_2/sarsa.pkl")
+agent = loadAgent(n_states, n_actions, discount=gamma, lr=alpha, epsilon=epsilon, env=env, filename="sarsa.pkl")
 # evaluate it
 success_rate = agent.eval(n_test)
 print(f"Success rate: {success_rate}/{n_test} = {success_rate / n_test * 100:.2f}%")
@@ -55,7 +55,7 @@ print(f"Success rate: {success_rate}/{n_test} = {success_rate / n_test * 100:.2f
 ## evaluated q-learning
 n_test = 100  # number of testing episodes
 # load already trained agent
-agent = loadAgent(n_states, n_actions, discount=gamma, lr=alpha, epsilon=epsilon, env=env, filename="assignment_2/q_learning.pkl")
+agent = loadAgent(n_states, n_actions, discount=gamma, lr=alpha, epsilon=epsilon, env=env, filename="q_learning.pkl")
 # evaluate it
 success_rate = agent.eval(n_test)
 print(f"Success rate: {success_rate}/{n_test} = {success_rate / n_test * 100:.2f}%")
