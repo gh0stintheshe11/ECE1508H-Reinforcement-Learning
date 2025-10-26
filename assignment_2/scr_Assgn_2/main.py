@@ -33,7 +33,6 @@ n_episodes = 1000
 # ## apply Random Walk
 # agent.RandWalk(n_episodes)
 
-
 ## train using SARSA
 agent.SARSA(n_episodes)
 # save the Qfunction
