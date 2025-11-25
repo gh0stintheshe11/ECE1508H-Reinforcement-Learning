@@ -34,6 +34,9 @@ class DQL():
         ## COMPLETE ##
         # Write a function that get the state and returns the feature
         # We simply use tokenization
+        feature = np.zeros(self.env.observation_space.n, dtype=np.float32)
+        feature[state] = 1.0
+        return feature
     
     
     def train(self): 
@@ -59,12 +62,14 @@ class DQL():
                 ## COMPLETE ##
                 # find <action> via epsilon greedy 
                 # use what you implemented in Class Agent
+                action = self.agent.epsilon_greedy(state)
 
                 # find nest state and reward
                 next_state, reward, ended, truncated, _ = self.env.step(action)
 
                 ## COMPLETE ##
                 # Find the feature of <next_state> using your implementation <self.feature_representation>
+                next_state = self.feature_representation(next_state)
                 
                 # Put it into replay buffer
                 self.agent.replay_buffer.store(state, action, next_state, reward, ended) 
@@ -74,11 +79,13 @@ class DQL():
                     
                     ## COMPLETE ##
                     # use <self.agent.apply_SGD> implementation to update the online DQN
+                    self.agent.apply_SGD(ended)
                 
                     # Update target-network weights
                     if total_steps % self.hp.targetDQN_update_rate == 0:
                         ## COMPLETE ##
                         # Copy the online DQN into the Target DQN using what you implemented in Class Agent
+                        self.agent.update_target()
                 
                 state = next_state
                 episode_reward += reward
@@ -124,6 +131,8 @@ class DQL():
                 ## COMPLETE ##
                 # Find the feature of <state> using your implementation <self.feature_representation>
                 # Act greedy and find <action> using what you implemented in Class Agent
+                state_feature = self.feature_representation(state)
+                action = self.agent.greedy(state_feature)
                 
                 
                 next_state, reward, ended, truncated, _ = self.env.step(action)

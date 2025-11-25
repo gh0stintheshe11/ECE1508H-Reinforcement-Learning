@@ -67,12 +67,17 @@ class DQN(nn.Module):
         super(DQN, self).__init__()
                                                           
         ## COMPLETE
-
+        self.fc1 = nn.Linear(feature_size, 16)
+        self.fc2 = nn.Linear(16, 8)
+        self.fc3 = nn.Linear(8, num_actions)
         
         
     def forward(self, x):
         ## COMPLETE
-        pass
+        x = torch.relu(self.fc1(x))
+        x = torch.relu(self.fc2(x))
+        x = self.fc3(x)  # No activation on output
+        return x
         
 class Agent:
     """
@@ -108,11 +113,17 @@ class Agent:
         
         # Initiate the online and Target DQNs
         ## COMPLETE ##
+        self.onlineDQN = DQN(num_actions=self.action_space.n, 
+                     feature_size=self.feature_space.n).to(self.device)
+        self.targetDQN = DQN(num_actions=self.action_space.n, 
+                            feature_size=self.feature_space.n).to(self.device)
+        self.targetDQN.load_state_dict(self.onlineDQN.state_dict())
 
         self.loss_function = nn.MSELoss()
 
         ## COMPLETE ## 
         # set the optimizer to Adam and call it <self.optimizer>, i.e., self.optimizer = optim.Adam()
+        self.optimizer = torch.optim.Adam(self.onlineDQN.parameters(), lr=self.hp.learning_rate)
                 
 
     def epsilon_greedy(self, state):
@@ -121,6 +132,10 @@ class Agent:
         """
         ## COMPLETE ##
         # This function should return the action chosen by epsilon greedy algorithm # 
+        if np.random.random() < self.epsilon:
+            return self.action_space.sample()
+        else:
+            return self.greedy(state)
 
     def greedy(self, state):
         """
@@ -128,6 +143,10 @@ class Agent:
         """ 
         ## COMPLETE ##
         # This function should return the action chosen by greedy algorithm # 
+        state_tensor = torch.as_tensor(state, dtype=torch.float32, device=self.device).unsqueeze(0)
+        with torch.no_grad():
+            q_values = self.onlineDQN(state_tensor)
+        return torch.argmax(q_values).item()
 
    
 
@@ -147,15 +166,18 @@ class Agent:
       
         ## COMPLETE ##
         # Compute <Q_hat> using the online DQN
+        Q_hat = self.onlineDQN(states).gather(1, actions)
 
         with torch.no_grad():   
             ## COMPLETE ##         
             # Compute the maximum Q-value for off-policy update and call it <next_target_q_value> 
+            next_target_q_value = self.targetDQN(next_states).max(dim=1, keepdim=True)[0]
             
         
         next_target_q_value[terminals] = 0 # Set Q-value for terminal states to zero
         ## COMPLETE ##
         # Compute the Q-estimator and call it <y>
+        y = rewards + self.hp.discount_factor * next_target_q_value
         loss = self.loss_function(Q_hat, y) # Compute the loss
         
         # Update the running loss and learned counts for logging and plotting
@@ -181,6 +203,7 @@ class Agent:
         
         ## COMPLETE ###
         # Update DQN by using the optimizer: <self.optimizer>
+        self.optimizer.step()
  
     ############## THE REMAINING METHODS HAVE BEEN COMPLETED AND YOU DON'T NEED TO MODIFY IT ################
     def update_target(self):
