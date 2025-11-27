@@ -2,9 +2,9 @@ from Hyperparameters import Hyperparameters
 from DQL import DQL
 
 if __name__ == '__main__':
-    map_size = 4
+    map_size = 8
     hyperparameters = Hyperparameters(map_size=map_size)
-    # hyperparameters.change(epsilon_decay=.99)
+    hyperparameters.change(map_size=map_size, epsilon_decay=.99)
     
     
     train = True

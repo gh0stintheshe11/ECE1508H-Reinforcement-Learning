@@ -75,7 +75,7 @@ class DQL():
                 self.agent.replay_buffer.store(state, action, next_state, reward, ended) 
                 
 
-                if len(self.agent.replay_buffer) > self.hp.batch_size and sum(self.collected_rewards) > 0:
+                if len(self.agent.replay_buffer) > self.hp.batch_size:
                     
                     ## COMPLETE ##
                     # use <self.agent.apply_SGD> implementation to update the online DQN
